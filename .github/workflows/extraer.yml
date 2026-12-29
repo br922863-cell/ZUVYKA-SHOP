@@ -1,0 +1,24 @@
+name: Preparar ZUVYKA
+
+on:
+  push:
+    paths:
+      - '.github/workflows/extraer.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extraer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o ZUVYKA_SHOP.zip 'public/*' 'netlify/*' netlify.toml package.json INSTRUCCIONES.md
+          sed -i 's#https://zuvyka-shop.solarperch8192.chatgpt.site#__URL__#g' public/index.html public/robots.txt public/sitemap.xml
+          git config user.name "ZUVYKA"
+          git config user.email "actions@github.com"
+          git add public netlify netlify.toml package.json INSTRUCCIONES.md
+          git commit -m "Preparar tienda ZUVYKA"
+          git push
