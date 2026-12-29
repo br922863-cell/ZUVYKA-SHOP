@@ -1,0 +1,13 @@
+<!doctype html><html lang="es-GT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><link rel="icon" href="/logo.png"><meta name="robots" content="noindex,nofollow"><title>ZUVYKA VIP</title></head><body><main style="text-align:center">
+<img class="logo" src="/logo.png" alt="ZUVYKA"><h1>ZUVYKA VIP</h1><p>¡Gracias por tu compra! Tenemos una sorpresa para ti. Mira el video hasta el final.</p>
+<video id="v" src="video.mp4" poster="poster.jpg" controls playsinline preload="metadata" controlslist="nodownload"></video>
+<div id="premio" hidden><div class="card"><h2>Q45 DE DESCUENTO</h2><p>En tu siguiente compra. <span id="min"></span></p><form id="f"><input name="nombre" placeholder="Tu nombre" required><input name="tel" inputmode="tel" placeholder="Tu WhatsApp (8 dígitos)" required><button>Reclamar mi descuento</button></form><p id="msg"></p></div><div id="cat"></div></div></main>
+<script type="module">
+import {$,api,catalog,show} from "/app.js";
+const C=await catalog();show(C,$("#cat"));if(+C.minimo)$("#min").textContent="Compra mínima: Q"+C.minimo;
+const ver=code=>{$("#f").hidden=true;$("#msg").innerHTML=`Tu código de un solo uso:<h2>${code}</h2>Toma captura. <a class="btn" href="https://wa.me/50232718996?text=Quiero%20usar%20mi%20cup%C3%B3n%20${code}">Usar por WhatsApp</a>`};
+const fin=()=>{$("#premio").hidden=false;for(let i=0;i<120;i++){const d=document.createElement("i");d.className="conf";d.style.cssText=`left:${Math.random()*100}vw;background:${["#d4a843","#fff","#f1d78a"][i%3]};animation-delay:${Math.random()}s`;document.body.append(d);setTimeout(()=>d.remove(),5000)}$("#premio").scrollIntoView({behavior:"smooth"})};
+$("#v").addEventListener("ended",fin,{once:true});
+const g=localStorage.getItem("cupon");if(g){$("#premio").hidden=false;ver(g)}
+$("#f").onsubmit=async e=>{e.preventDefault();try{const r=await api("claim",Object.fromEntries(new FormData(e.target)));localStorage.setItem("cupon",r.code);ver(r.code)}catch(e){$("#msg").textContent=e.message}};
+</script></body></html>

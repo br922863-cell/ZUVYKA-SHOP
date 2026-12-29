@@ -1,0 +1,28 @@
+<!doctype html><html lang="es-GT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><link rel="icon" href="/logo.png"><title>ZUVYKA SHOP | Productos personalizados en Guatemala</title>
+<meta name="description" content="Playeras, sudaderas, tazas, gorras, termos y más productos personalizados en Guatemala. Pide por WhatsApp a ZUVYKA SHOP.">
+<link rel="canonical" href="__URL__/"><meta property="og:title" content="ZUVYKA SHOP"><meta property="og:image" content="__URL__/logo.png"><meta property="og:url" content="__URL__/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"ZUVYKA SHOP","url":"__URL__/","logo":"__URL__/logo.png","telephone":"+50232718996","areaServed":"GT"}</script></head><body>
+<header><canvas id="gal"></canvas><div><img class="logo" src="/logo.png" alt="Logo ZUVYKA"><h1>Bienvenido a ZUVYKA SHOP</h1><p>Productos personalizados en Guatemala</p><a class="btn" href="#personaliza">Crea el tuyo</a></div></header>
+<main><h2>Catálogo</h2><div id="cat"></div>
+<section id="personaliza"><h2>Personaliza y pide</h2><select id="prod"></select><label>Tu imagen<input type="file" id="file" accept="image/*"></label><canvas id="mock" width="600" height="600"></canvas><label>Tamaño<input type="range" id="size" min="60" max="500" value="220"></label><p>Arrastra la imagen para moverla. La vista es aproximada.</p>
+<form id="f"><input name="nombre" placeholder="Tu nombre" required><input name="tel" inputmode="tel" placeholder="Tu WhatsApp (8 dígitos)" required><input name="cantidad" type="number" min="1" value="1"><textarea name="nota" placeholder="Talla, color, texto, detalles"></textarea><input name="code" placeholder="Código de cupón (opcional)"><button>Enviar pedido</button></form><p id="msg"></p></section></main>
+<script type="module">
+import {$,esc,api,catalog,photo,show} from "/app.js";
+const g=$("#gal"),x=g.getContext("2d"),S=Array.from({length:450},(_,i)=>{const r=Math.random()**.7;return{r,a:(i%3)*2.09+r*5+Math.random()*.7,s:Math.random()*1.8+.4}});
+(function d(t){const w=g.width=g.clientWidth,h=g.height=g.clientHeight,R=Math.max(w,h)*.65;for(const s of S){const a=s.a+t/14000;x.fillStyle=s.r<.35?"#d4a843":"#fff9";x.fillRect(w/2+Math.cos(a)*s.r*R,h/2+Math.sin(a)*s.r*R*.55,s.s,s.s)}requestAnimationFrame(d)})(0);
+const C=await catalog();show(C,$("#cat"));$("#prod").innerHTML=C.productos.map(p=>`<option>${esc(p.nombre)}</option>`).join("");
+const q=new URLSearchParams(location.search).get("p");if(q)$("#prod").value=q;
+const m=$("#mock"),c=m.getContext("2d");let art,data,base,pos={x:300,y:300},drag;
+function draw(){c.clearRect(0,0,600,600);const n=$("#prod").value;if(base?.complete&&base.width){const k=Math.min(600/base.width,600/base.height);c.drawImage(base,300-base.width*k/2,300-base.height*k/2,base.width*k,base.height*k)}else{c.fillStyle="#222";c.beginPath();
+if(/Playera|Sudadera/.test(n))c.fill(new Path2D("M220 80L90 140L50 290L140 315L160 260V540H440V260L460 315L550 290L510 140L380 80Q300 140 220 80Z"));
+else if(/Taza/.test(n)){c.roundRect(120,140,320,340,30);c.fill();c.lineWidth=36;c.strokeStyle="#222";c.beginPath();c.arc(450,300,80,-1.6,1.6);c.stroke()}
+else if(/Termo|Vaso|Pachon|Florero/.test(n)){c.roundRect(180,70,240,480,50);c.fill()}else{c.roundRect(90,110,420,380,30);c.fill()}}
+if(art){const w=+$("#size").value,h=w*art.height/art.width;c.drawImage(art,pos.x-w/2,pos.y-h/2,w,h)}}
+function sel(){const p=C.productos.find(p=>p.nombre===$("#prod").value);base=null;if(p?.foto){base=new Image;base.onload=draw;base.src=p.foto}draw()}
+$("#prod").onchange=sel;$("#size").oninput=draw;sel();
+$("#file").onchange=async e=>{if(!e.target.files[0])return;try{data=await photo(e.target.files[0]);art=new Image;art.onload=draw;art.src=data}catch(e){$("#msg").textContent=e.message}};
+const move=e=>{if(!drag)return;const r=m.getBoundingClientRect();pos={x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*600/r.height};draw()};
+m.onpointerdown=e=>{m.setPointerCapture(e.pointerId);drag=1;move(e)};m.onpointermove=move;window.addEventListener("pointerup",()=>drag=0);
+$("#f").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;try{const o={...Object.fromEntries(new FormData(e.target)),producto:$("#prod").value,imagen:data};const r=await api("order",o);
+$("#msg").innerHTML=`Pedido ${r.id} guardado. <a class="btn" href="https://wa.me/50232718996?text=${encodeURIComponent(`Hola ZUVYKA, hice el pedido ${r.id}: ${o.cantidad} x ${o.producto}`)}">Confirmar por WhatsApp</a>`}catch(e){$("#msg").textContent=e.message;b.disabled=false}};
+</script></body></html>

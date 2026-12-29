@@ -1,0 +1,20 @@
+<!doctype html><html lang="es-GT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><link rel="icon" href="/logo.png"><meta name="robots" content="noindex,nofollow"><title>Panel ZUVYKA</title></head><body><main><h1>Panel privado</h1>
+<form id="login"><input type="password" id="pw" placeholder="Contraseña" required><button>Entrar</button></form><p id="msg"></p>
+<div id="panel" hidden><h2>Canjear cupón</h2><input id="code" placeholder="ZVK-XXXXXXXX"><button id="red">Marcar como usado</button>
+<h2>Pedidos</h2><button id="ref">Actualizar</button><div id="ped"></div><h2>Cupones</h2><div id="cup"></div>
+<h2>Productos</h2><input id="aviso" placeholder="Aviso o promoción general"><input id="minimo" type="number" placeholder="Compra mínima para el cupón (Q)"><div id="list"></div><button id="add">Agregar producto</button> <button id="save">Guardar cambios</button></div></main>
+<script type="module">
+import {$,esc,api,catalog,photo} from "/app.js";
+let pw,C;const say=t=>{$("#msg").textContent=t;alert(t)},run=f=>async e=>{e?.preventDefault();try{await f(e)}catch(x){say(x.message)}};
+async function data(){const d=await api("admin",null,pw);$("#ped").innerHTML=d.pedidos.map(o=>`<div class="card"><b>${esc(o.id)} · ${o.cantidad} x ${esc(o.producto)}</b>${esc(o.nombre)} · <a href="https://wa.me/502${o.tel}">${o.tel}</a><br>${esc(o.nota)} ${esc(o.code)}<br>${new Date(o.fecha).toLocaleString("es-GT")}${o.img?`<button data-img="${o.img}">Ver imagen</button>`:""}</div>`).join("")||"Sin pedidos";
+$("#cup").innerHTML=d.cupones.map(c=>`<p>${c.code} · ${esc(c.nombre)} ${c.tel} · ${c.usado?"USADO":"disponible"}</p>`).join("")||"Sin cupones"}
+function list(){$("#list").innerHTML=C.productos.map((p,i)=>`<div class="card" data-i="${i}">${["nombre","cat","precio","promo"].map(k=>`<input data-k="${k}" placeholder="${k}" value="${esc(p[k])}">`).join("")}${p.foto?`<img src="${esc(p.foto)}" width="90">`:""}<input type="file" accept="image/*"><button data-del>Eliminar</button></div>`).join("")}
+$("#login").onsubmit=run(async()=>{pw=$("#pw").value;await data();C=await catalog();$("#aviso").value=C.aviso;$("#minimo").value=C.minimo;list();$("#login").hidden=true;$("#panel").hidden=false});
+$("#ref").onclick=run(data);$("#red").onclick=run(async()=>{await api("redeem",{code:$("#code").value},pw);say("Cupón canjeado");await data()});
+$("#ped").onclick=run(async e=>{const k=e.target.dataset.img;if(!k)return;const r=await fetch("/api/img/"+k,{headers:{"x-admin":pw}}),i=new Image;i.src=URL.createObjectURL(await r.blob());i.style.width="100%";e.target.replaceWith(i)});
+$("#list").oninput=e=>{const k=e.target.dataset.k;if(k)C.productos[e.target.closest("[data-i]").dataset.i][k]=e.target.value};
+$("#list").onchange=run(async e=>{if(e.target.type!=="file"||!e.target.files[0])return;const i=e.target.closest("[data-i]").dataset.i;C.productos[i].foto=(await api("photo",{imagen:await photo(e.target.files[0])},pw)).url;list()});
+$("#list").onclick=e=>{if(e.target.dataset.del===undefined||!confirm("¿Eliminar?"))return;C.productos.splice(e.target.closest("[data-i]").dataset.i,1);list()};
+$("#add").onclick=()=>{C.productos.push({id:Date.now(),nombre:"Nuevo producto",cat:"Otros",precio:"",promo:"",foto:""});list()};
+$("#save").onclick=run(async()=>{C.aviso=$("#aviso").value;C.minimo=+$("#minimo").value;await api("save",C,pw);say("Guardado")});
+</script></body></html>
