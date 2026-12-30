@@ -1,5 +1,5 @@
 import {$,esc,api,photo} from "/app.js";
-const wa=t=>"https://wa.me/50232718996?text="+encodeURIComponent(t);
+const wa=t=>"https://wa.me/50248055462?text="+encodeURIComponent(t);
 const $m=await api("marketing").catch(()=>({}));
 if($m.promo&&$m.end){const end=new Date($m.end).getTime();function tick(){let ms=end-Date.now();if(!(ms>0)){$("#offer").hidden=true;return}$("#offer").hidden=false;$("#offer").textContent=$m.promo+" · Termina en "+Math.floor(ms/864e5)+" d "+Math.floor(ms/36e5)%24+" h "+Math.floor(ms/6e4)%60+" min "+Math.floor(ms/1000)%60+" s"}tick();setInterval(tick,1000)}
 $("#reward").hidden=!($m.wheel||$m.points);$("#spin").hidden=!$m.wheel;$("#points").hidden=!$m.points;$("#referral").hidden=!$m.referral;
