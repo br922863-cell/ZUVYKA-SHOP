@@ -1,0 +1,24 @@
+name: Actualizar ZUVYKA MAX
+
+on:
+  push:
+    paths:
+      - '.github/workflows/actualizar-max.yml'
+      - 'ZUVYKA_MAX.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o ZUVYKA_MAX.zip
+          git config user.name "ZUVYKA"
+          git config user.email "actions@github.com"
+          git add public netlify
+          git diff --cached --quiet || git commit -m "Instalar ZUVYKA MAX"
+          git push
